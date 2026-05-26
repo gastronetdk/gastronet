@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gastronet — Bons de Commande</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--green:#2a6049;--gd:#1a3d2e;--gl:#e8f2ed;--cream:#f7f3ee;--br:#2a1f14;--bm:#6b5a48;--bd:#ddd4c0;--red:#dc2626;--blue:#1d4ed8;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--br);min-height:100vh;}
+.hdr{background:var(--gd);color:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+.hdr h1{font-family:'Syne',sans-serif;font-size:19px;}
+.dbadge{background:rgba(255,255,255,.12);padding:4px 14px;border-radius:20px;font-size:11px;}
+.app{display:flex;height:calc(100vh - 50px);}
+.sidebar{width:210px;flex-shrink:0;background:white;border-right:1px solid var(--bd);display:flex;flex-direction:column;}
+.sbt{padding:12px 12px 6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--bm);}
+.slist{flex:1;overflow-y:auto;}
+.sitem{padding:9px 14px;cursor:pointer;border-left:3px solid transparent;display:flex;align-items:center;gap:9px;transition:all .15s;}
+.sitem:hover{background:#f5f0ea;}
+.sitem.active{background:var(--gl);border-left-color:var(--green);}
+.sicon{font-size:18px;flex-shrink:0;}
+.sname{font-size:12px;font-weight:600;}
+.ssub{font-size:10px;color:var(--bm);}
+.btn-addsup{margin:8px 10px;background:var(--green);color:white;border:none;border-radius:7px;padding:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;width:calc(100% - 20px);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.tbar{background:white;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;}
+.tbar h2{font-family:'Syne',sans-serif;font-size:16px;flex:1;}
+.dbar{background:white;border-bottom:1px solid var(--bd);padding:8px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;font-size:12px;}
+.dlabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);white-space:nowrap;}
+.dbar input[type=date]{padding:5px 10px;border:1.5px solid var(--bd);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;color:var(--br);}
+.dbar input[type=date]:focus{border-color:var(--green);}
+.btn{padding:7px 12px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;}
+.bg{background:var(--green);color:white;}.bg:hover{background:var(--gd);}
+.bo{background:white;color:var(--br);border:1.5px solid var(--bd);}.bo:hover{border-color:var(--green);color:var(--green);}
+.br{background:#fee2e2;color:var(--red);}
+.be{background:var(--blue);color:white;}
+.bw{background:#25d366;color:white;}.bw:hover{background:#1ebe5d;}
+.bi{background:white;color:var(--br);border:1.5px solid var(--bd);cursor:pointer;}
+.obody{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px;}
+.acbar{background:white;border:1px solid var(--bd);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.acbar label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);white-space:nowrap;}
+.acbar input{flex:1;padding:6px 12px;border:1.5px solid var(--bd);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;max-width:220px;}
+.acbar input:focus{border-color:var(--green);}
+.acbar button{padding:6px 16px;background:var(--green);color:white;border:none;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;}
+.cblock{background:white;border:1px solid var(--bd);border-radius:12px;overflow:hidden;}
+.chdr{background:var(--gd);color:white;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;}
+.cname{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;}
+.ctot{font-size:11px;opacity:.75;margin-left:10px;}
+.chdr button{background:rgba(255,255,255,.15);border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;}
+.cbody{padding:12px 16px;display:flex;flex-direction:column;gap:10px;}
+.hhdr{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.hbadge{padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.hh{background:#dcfce7;color:#15803d;}
+.hnh{background:#fff7ed;color:#c2410c;}
+.hline{flex:1;height:1px;background:var(--bd);}
+.ptable{border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
+.phead{display:grid;grid-template-columns:2fr 80px 80px 80px 80px 30px;background:#f5f0ea;border-bottom:1px solid var(--bd);}
+.th{padding:6px 8px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);}
+.prow{display:grid;grid-template-columns:2fr 80px 80px 80px 80px 30px;border-bottom:1px solid #f0ebe3;align-items:center;}
+.prow:last-child{border-bottom:none;}
+.prow:hover{background:#fafaf8;}
+.td{padding:4px 8px;}
+.td input{width:100%;border:1.5px solid transparent;border-radius:5px;padding:4px 6px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--br);background:transparent;outline:none;transition:all .15s;text-align:right;}
+.td input.in{text-align:left;font-weight:500;}
+.td input:focus{background:white;border-color:var(--green);}
+.usel{width:100%;border:1.5px solid transparent;border-radius:5px;padding:4px 6px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--br);background:transparent;outline:none;cursor:pointer;text-align:center;}
+.usel:focus{background:white;border-color:var(--green);}
+.tdtot{font-size:11px;font-weight:600;color:var(--gd);text-align:right;padding-right:8px;}
+.bdel{background:none;border:none;cursor:pointer;color:#ccc;font-size:13px;padding:2px 4px;border-radius:4px;}
+.bdel:hover{color:var(--red);}
+.addrow{display:flex;align-items:center;gap:6px;padding:6px 12px;background:none;border:none;cursor:pointer;color:var(--green);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;border-top:1px dashed var(--bd);width:100%;}
+.addrow:hover{background:var(--gl);}
+.ctots{display:flex;gap:16px;padding:8px 0 0;border-top:1px dashed var(--bd);flex-wrap:wrap;}
+.ctlbl{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);font-weight:700;}
+.ctval{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gd);}
+.gtot{background:var(--gd);color:white;border-radius:12px;padding:14px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+.gtlbl{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.65;font-weight:700;}
+.gtval{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+.nwrap{display:flex;flex-direction:column;gap:5px;}
+.nwrap label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);}
+.nwrap textarea{width:100%;border:1.5px solid var(--bd);border-radius:8px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--br);resize:vertical;min-height:55px;outline:none;}
+.nwrap textarea:focus{border-color:var(--green);}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--bm);}
+.empty span{font-size:48px;}.empty p{font-size:13px;text-align:center;max-width:240px;line-height:1.6;}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:white;border-radius:14px;width:560px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.22);}
+.modal.sm{width:380px;}
+.mhd{padding:16px 20px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.mhd h3{font-family:'Syne',sans-serif;font-size:15px;}
+.mclose{background:none;border:none;font-size:19px;cursor:pointer;color:var(--bm);}
+.mbody{padding:16px 20px;}
+.mf{margin-bottom:12px;}
+.mf label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--bm);margin-bottom:4px;}
+.mf input,.mf select,.mf textarea{width:100%;border:1.5px solid var(--bd);border-radius:8px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--br);outline:none;background:white;}
+.mf input:focus,.mf select:focus{border-color:var(--green);}
+.mf textarea{min-height:240px;resize:vertical;font-size:11px;line-height:1.65;font-family:monospace;}
+.mft{padding:10px 20px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--bd);}
+.pvbox{background:var(--gl);border-radius:8px;padding:9px 13px;font-size:11px;color:var(--gd);line-height:1.6;margin-top:10px;}
+.echoice-btn{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;background:white;border:1.5px solid var(--bd);border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left;transition:all .15s;}
+.echoice-btn:hover{border-color:var(--green);background:var(--gl);}
+@media print{
+  body.po{background:white;margin:0;padding:0;}
+  body.po .sidebar,body.po .tbar,body.po .dbar,body.po .acbar{display:none!important;}
+  body.po .app{height:auto;display:block;}
+  body.po .main{display:block;}
+  body.po .obody{overflow:visible;padding:14px;}
+  body.po .ov,.bdel,.addrow,.btn-addsup{display:none!important;}
+  body.po .chdr button{display:none!important;}
+  body.po .td input,body.po .usel{border:none!important;background:transparent!important;padding:0;}
+  body.po .nwrap textarea{border:none;background:transparent;}
+  .cblock{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Gastronet — Bons de Commande</h1>
+  <span class="dbadge" id="today-date"></span>
+</div>
+<div class="app">
+  <div class="sidebar">
+    <div class="sbt">Fournisseurs</div>
+    <div class="slist" id="slist"></div>
+    <button class="btn-addsup" onclick="openAddSup()">+ Ajouter fournisseur</button>
+  </div>
+  <div class="main">
+    <div class="empty" id="empty-state">
+      <span>📦</span><p>Sélectionne un fournisseur pour saisir ta commande.</p>
+    </div>
+    <div id="owrap" style="display:none;flex-direction:column;height:100%;overflow:hidden;">
+      <div class="tbar">
+        <h2 id="otitle"></h2>
+        <label class="btn bi" style="cursor:pointer">📂 Importer<input type="file" id="ifile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleImport(this)"></label>
+        <button class="btn bo" onclick="printOrder()">🖨 Imprimer</button>
+        <button class="btn be" onclick="openEmailChoice()">✉️ Email</button>
+        <button class="btn bw" onclick="openWa()">💬 WhatsApp</button>
+        <button class="btn br" onclick="clearOrder()">🗑 Vider</button>
+      </div>
+      <div class="dbar">
+        <span class="dlabel">📅 Livraison souhaitée</span>
+        <input type="date" id="ddate" oninput="saveDdate()">
+        <span style="font-size:11px;color:var(--bm);">Avant <strong>5h00 chez Somavog</strong></span>
+      </div>
+      <div class="obody" id="obody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL CHOICE MODAL -->
+<div class="ov" id="ov-echoice">
+  <div class="modal sm">
+    <div class="mhd"><h3>✉️ Choisir le client email</h3><button class="mclose" onclick="closeOv('ov-echoice')">✕</button></div>
+    <div class="mbody">
+      <p style="font-size:12px;color:var(--bm);margin-bottom:16px;line-height:1.6;">Quel programme email veux-tu utiliser ?</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="echoice-btn" onclick="pickEmail('mailto')">
+          <span style="font-size:22px;">📧</span>
+          <div><div style="font-weight:700;font-size:14px;">Outlook App</div><div style="font-size:11px;color:var(--bm);">Ouvre l'application Outlook sur ton Mac</div></div>
+        </button>
+        <button class="echoice-btn" onclick="pickEmail('web')">
+          <span style="font-size:22px;">🌐</span>
+          <div><div style="font-weight:700;font-size:14px;">Outlook Web</div><div style="font-size:11px;color:var(--bm);">Ouvre outlook.office.com dans le navigateur</div></div>
+        </button>
+        <button class="echoice-btn" onclick="pickEmail('gmail')">
+          <span style="font-size:22px;">📩</span>
+          <div><div style="font-weight:700;font-size:14px;">Gmail</div><div style="font-size:11px;color:var(--bm);">Ouvre Gmail dans le navigateur</div></div>
+        </button>
+        <button class="echoice-btn" onclick="pickEmail('apple')">
+          <span style="font-size:22px;">🍎</span>
+          <div><div style="font-weight:700;font-size:14px;">Apple Mail</div><div style="font-size:11px;color:var(--bm);">Ouvre l'app Mail de macOS</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="ov" id="ov-email">
+  <div class="modal">
+    <div class="mhd"><h3>✉️ Envoyer par email</h3><button class="mclose" onclick="closeOv('ov-email')">✕</button></div>
+    <div class="mbody">
+      <div class="mf"><label>Destinataire</label><input type="email" id="eto"></div>
+      <div class="mf"><label>Sujet</label><input type="text" id="esubj"></div>
+      <div class="mf"><label>Message</label><textarea id="ebody"></textarea></div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('ov-email')">Annuler</button>
+      <button class="btn be" id="send-email-btn" onclick="sendEmail()">✉️ Ouvrir Outlook App</button>
+    </div>
+  </div>
+</div>
+
+<!-- WHATSAPP MODAL -->
+<div class="ov" id="ov-wa">
+  <div class="modal sm">
+    <div class="mhd"><h3>💬 WhatsApp</h3><button class="mclose" onclick="closeOv('ov-wa')">✕</button></div>
+    <div class="mbody">
+      <div class="mf"><label>Numéro (format international sans +)</label><input type="text" id="wanum" placeholder="ex: 33612345678"></div>
+      <div class="mf"><label>Message</label><textarea id="wabody" style="min-height:200px;"></textarea></div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('ov-wa')">Annuler</button>
+      <button class="btn bw" onclick="sendWa()">💬 Ouvrir WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUPPLIER MODAL -->
+<div class="ov" id="ov-sup">
+  <div class="modal sm">
+    <div class="mhd"><h3>Nouveau fournisseur</h3><button class="mclose" onclick="closeOv('ov-sup')">✕</button></div>
+    <div class="mbody">
+      <div class="mf"><label>Nom</label><input type="text" id="ns-name"></div>
+      <div class="mf"><label>Email</label><input type="email" id="ns-email"></div>
+      <div class="mf"><label>WhatsApp (sans +)</label><input type="text" id="ns-wa" placeholder="ex: 33612345678"></div>
+      <div class="mf"><label>Icône</label><input type="text" id="ns-icon" value="🏭" maxlength="2"></div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('ov-sup')">Annuler</button>
+      <button class="btn bg" onclick="addSup()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="ov" id="ov-import">
+  <div class="modal">
+    <div class="mhd"><h3>📂 Import</h3><button class="mclose" onclick="closeOv('ov-import')">✕</button></div>
+    <div class="mbody">
+      <div id="icols"></div>
+      <div class="pvbox"><strong>Aperçu :</strong> <span id="iprev"></span></div>
+      <div style="margin-top:12px;">
+        <div class="mf"><label>Type</label>
+          <select id="itype">
+            <option value="nonHalal">Non Halal</option>
+            <option value="halal">Halal</option>
+            <option value="auto">Auto</option>
+          </select>
+        </div>
+        <div class="mf"><label>Pour le client</label><select id="iclient"></select></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn bo" onclick="closeOv('ov-import')">Annuler</button>
+      <button class="btn bg" onclick="confirmImport()">Importer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var TMPLS = {
+  avigros:  {h:[{name:'Merguez Volaille Halal',qty:'',unit:'kg',prix:''},{name:'Poulet Fermier Halal',qty:'',unit:'kg',prix:''}],nh:[{name:'Poulet Fermier Label Rouge',qty:'',unit:'kg',prix:''}]},
+  hervouet: {h:[{name:'Specialite Halal Dinde Boeuf',qty:'',unit:'kg',prix:''}],nh:[{name:'Saucisson Sec Tradition',qty:'',unit:'kg',prix:''}]},
+  buisson:  {h:[],nh:[{name:'Beurre AOP',qty:'',unit:'kg',prix:''}]},
+  reynaud:  {h:[],nh:[{name:'Saumon Atlantique Fume',qty:'',unit:'kg',prix:''},{name:'Crevettes Royales Crues',qty:'',unit:'kg',prix:''},{name:'Bar de ligne',qty:'',unit:'kg',prix:''}]},
+  roland:   {h:[],nh:[{name:'Foie Gras Canard Entier',qty:'',unit:'pcs',prix:''},{name:'Bloc Foie Gras Morceaux',qty:'',unit:'pcs',prix:''}]}
+};
+
+var DEFS = [
+  {id:'avigros',  name:'Avigros',            icon:'🍗', email:'commandes@avigros.fr',   wa:'', clients:[], notes:'', deliveryDate:''},
+  {id:'hervouet', name:'Hervouet',           icon:'🥩', email:'commandes@hervouet.fr',  wa:'', clients:[], notes:'', deliveryDate:''},
+  {id:'buisson',  name:'Buisson',            icon:'🧈', email:'commandes@buisson.fr',   wa:'', clients:[], notes:'', deliveryDate:''},
+  {id:'reynaud',  name:'Reynaud',            icon:'🐟', email:'commandes@reynaud-idf.fr',wa:'',clients:[], notes:'', deliveryDate:''},
+  {id:'roland',   name:'La Table de Roland', icon:'🫙', email:'contact@latablederoland.fr',wa:'',clients:[],notes:'',deliveryDate:''}
+];
+
+var suppliers, activeId, iRows=[], iHdrs=[];
+
+function initSuppliers(){
+  try {
+    var s = JSON.parse(localStorage.getItem('gnv5') || 'null');
+    if(s && s.length && s.find(function(x){return x.id==='avigros';})) {
+      suppliers = s;
+    } else { suppliers = JSON.parse(JSON.stringify(DEFS)); }
+  } catch(e) { suppliers = JSON.parse(JSON.stringify(DEFS)); }
+  suppliers.forEach(function(s){ if(!s.clients) s.clients=[]; if(!s.notes) s.notes=''; if(!s.deliveryDate) s.deliveryDate=''; if(!s.wa) s.wa=''; });
+}
+
+function save(){ try{ localStorage.setItem('gnv5', JSON.stringify(suppliers)); }catch(e){} }
+function getSup(){ return suppliers.find(function(s){return s.id===activeId;}); }
+function cloneArr(a){ return JSON.parse(JSON.stringify(a)); }
+
+function freshClient(sid, name){
+  var t = TMPLS[sid] || {h:[],nh:[]};
+  return { name:name, notes:'', products:{
+    halal:    t.h.map(function(r){return {name:r.name,qty:'',unit:r.unit,prix:''}}),
+    nonHalal: t.nh.map(function(r){return {name:r.name,qty:'',unit:r.unit,prix:''}})
+  }};
+}
+
+// DATE
+var today = new Date();
+document.getElementById('today-date').textContent =
+  today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// SIDEBAR
+function renderSidebar(){
+  var el = document.getElementById('slist');
+  el.innerHTML = suppliers.map(function(s){
+    return '<div class="sitem'+(s.id===activeId?' active':'')+'" onclick="selectSup(\''+s.id+'\')">'
+      +'<span class="sicon">'+s.icon+'</span>'
+      +'<div><div class="sname">'+s.name+'</div>'
+      +'<div class="ssub">'+s.clients.length+' client'+(s.clients.length!==1?'s':'')+'</div>'
+      +'</div></div>';
+  }).join('');
+}
+
+function selectSup(id){
+  activeId = id;
+  document.getElementById('empty-state').style.display = 'none';
+  var w = document.getElementById('owrap');
+  w.style.display = 'flex';
+  document.getElementById('otitle').textContent = getSup().icon + '  ' + getSup().name;
+  loadDdate();
+  renderOrder();
+  renderSidebar();
+}
+
+function loadDdate(){
+  var s = getSup(); if(!s) return;
+  var el = document.getElementById('ddate'); if(!el) return;
+  if(s.deliveryDate){ el.value = s.deliveryDate; }
+  else {
+    var d = new Date(); d.setDate(d.getDate()+1);
+    el.value = d.toISOString().split('T')[0];
+    s.deliveryDate = el.value; save();
+  }
+}
+
+function saveDdate(){
+  var s = getSup(); if(!s) return;
+  var el = document.getElementById('ddate'); if(!el) return;
+  s.deliveryDate = el.value; save();
+}
+
+// RENDER ORDER
+function renderOrder(){
+  var s = getSup(); if(!s) return;
+  var html = '';
+
+  // Add client bar
+  html += '<div class="acbar">'
+    + '<label>👥 Ajouter un client</label>'
+    + '<input type="text" id="acinp" placeholder="Nom du restaurant…" onkeydown="if(event.key===\'Enter\')doAddClient()">'
+    + '<button onclick="doAddClient()">+ Ajouter</button>'
+    + '</div>';
+
+  // Client blocks
+  s.clients.forEach(function(cl, ci){
+    var t = clientTotals(cl);
+    var ts = t.amt > 0 ? t.amt.toFixed(2)+' €' : (t.kg > 0 ? t.kg.toFixed(2)+' kg' : '');
+    html += '<div class="cblock">'
+      + '<div class="chdr">'
+      + '<div style="display:flex;align-items:center;">'
+      + '<span class="cname">🍽 '+esc(cl.name)+'</span>'
+      + (ts ? '<span class="ctot">'+ts+'</span>' : '')
+      + '</div>'
+      + '<button onclick="removeClient('+ci+')">✕ Supprimer</button>'
+      + '</div>'
+      + '<div class="cbody">'
+      + '<div><div class="hhdr"><span class="hbadge hh">✅ HALAL</span><div class="hline"></div></div>'+buildTable(ci,'halal')+'</div>'
+      + '<div><div class="hhdr"><span class="hbadge hnh">🔶 NON HALAL</span><div class="hline"></div></div>'+buildTable(ci,'nonHalal')+'</div>'
+      + clientTotalsHTML(cl)
+      + '</div></div>';
+  });
+
+  if(s.clients.length > 0) html += grandTotalHTML(s);
+
+  html += '<div class="nwrap"><label>📌 Notes livraison</label>'
+    + '<textarea id="onotes" placeholder="Livraison avant 5h00 chez Somavog…">'+esc(s.notes)+'</textarea></div>';
+
+  document.getElementById('obody').innerHTML = html;
+  document.getElementById('onotes').oninput = function(){ getSup().notes = this.value; save(); };
+}
+
+function doAddClient(){
+  var inp = document.getElementById('acinp');
+  if(!inp) return;
+  var v = inp.value.trim(); if(!v) return;
+  getSup().clients.push(freshClient(activeId, v));
+  save(); renderOrder(); renderSidebar();
+  setTimeout(function(){ var i=document.getElementById('acinp'); if(i) i.focus(); }, 30);
+}
+
+function removeClient(ci){
+  if(!confirm('Supprimer ce client ?')) return;
+  getSup().clients.splice(ci,1);
+  save(); renderOrder(); renderSidebar();
+}
+
+function buildTable(ci, type){
+  var rows = getSup().clients[ci].products[type];
+  var h = '<div class="ptable"><div class="phead">'
+    + '<div class="th">Produit</div>'
+    + '<div class="th" style="text-align:right">Qté</div>'
+    + '<div class="th" style="text-align:center">Unité</div>'
+    + '<div class="th" style="text-align:right">Prix/u</div>'
+    + '<div class="th" style="text-align:right">Total</div>'
+    + '<div class="th"></div></div>';
+  rows.forEach(function(r, ri){
+    var tot = rowTotal(r);
+    h += '<div class="prow">'
+      + '<div class="td"><input class="in" type="text" value="'+esc(r.name)+'" placeholder="Produit…" oninput="upd('+ci+',\''+type+'\','+ri+',\'name\',this.value)"></div>'
+      + '<div class="td"><input type="number" step="0.01" min="0" value="'+r.qty+'" placeholder="0" oninput="upd('+ci+',\''+type+'\','+ri+',\'qty\',this.value)"></div>'
+      + '<div class="td"><select class="usel" onchange="upd('+ci+',\''+type+'\','+ri+',\'unit\',this.value)">'
+      + '<option value="kg"'+(r.unit==='kg'?' selected':'')+'>kg</option>'
+      + '<option value="pcs"'+(r.unit==='pcs'?' selected':'')+'>pcs</option>'
+      + '<option value="L"'+(r.unit==='L'?' selected':'')+'>L</option>'
+      + '<option value="boite"'+(r.unit==='boite'?' selected':'')+'>boîte</option>'
+      + '</select></div>'
+      + '<div class="td"><input type="number" step="0.01" min="0" value="'+r.prix+'" placeholder="0.00" oninput="upd('+ci+',\''+type+'\','+ri+',\'prix\',this.value)"></div>'
+      + '<div class="td tdtot" id="tot-'+ci+'-'+type+'-'+ri+'">'+(tot>0?tot.toFixed(2)+' €':'—')+'</div>'
+      + '<div class="td" style="text-align:center"><button class="bdel" onclick="delRow('+ci+',\''+type+'\','+ri+')">✕</button></div>'
+      + '</div>';
+  });
+  h += '<button class="addrow" onclick="addRow('+ci+',\''+type+'\')">+ Ajouter produit</button></div>';
+  return h;
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rowTotal(r){ var q=parseFloat(r.qty)||0, p=parseFloat(r.prix)||0; return q>0&&p>0?q*p:0; }
+
+function clientTotals(cl){
+  var units={}, hUnits={}, nhUnits={}, amt=0;
+  ['halal','nonHalal'].forEach(function(type){
+    cl.products[type].forEach(function(r){
+      if(!r.name||!r.qty) return;
+      var q=parseFloat(r.qty)||0; if(!q) return;
+      var u=r.unit||'kg';
+      units[u]=(units[u]||0)+q;
+      if(type==='halal') hUnits[u]=(hUnits[u]||0)+q;
+      else nhUnits[u]=(nhUnits[u]||0)+q;
+      amt+=rowTotal(r);
+    });
+  });
+  return {units:units, hUnits:hUnits, nhUnits:nhUnits, amt:amt};
+}
+
+function unitLabel(u){ return u==='pcs'?'pcs':u==='L'?'L':u==='boite'?'boîte':u; }
+
+function clientTotalsHTML(cl){
+  var t=clientTotals(cl);
+  var keys=Object.keys(t.units);
+  if(!keys.length&&!t.amt) return '';
+  var h='<div class="ctots">';
+  keys.forEach(function(u){
+    var v=t.units[u];
+    var hv=t.hUnits[u]||0, nhv=t.nhUnits[u]||0;
+    var sub='';
+    if(hv>0&&nhv>0) sub='H: '+hv.toFixed(2)+' · NH: '+nhv.toFixed(2);
+    else if(hv>0) sub='Halal';
+    else if(nhv>0) sub='Non Halal';
+    h+='<div><div class="ctlbl">Total '+unitLabel(u)+'</div>'
+      +'<div class="ctval">'+v.toFixed(2)+' '+unitLabel(u)+'</div>'
+      +(sub?'<div style="font-size:9px;color:var(--bm);">'+sub+'</div>':'')
+      +'</div>';
+  });
+  if(t.amt>0) h+='<div style="margin-left:auto"><div class="ctlbl">Montant</div><div class="ctval">'+t.amt.toFixed(2)+' €</div></div>';
+  h+='</div>';
+  return h;
+}
+
+function grandTotalHTML(s){
+  var gUnits={}, gHUnits={}, gNHUnits={}, amt=0;
+  s.clients.forEach(function(cl){
+    var t=clientTotals(cl);
+    Object.keys(t.units).forEach(function(u){
+      gUnits[u]=(gUnits[u]||0)+t.units[u];
+    });
+    Object.keys(t.hUnits).forEach(function(u){
+      gHUnits[u]=(gHUnits[u]||0)+t.hUnits[u];
+    });
+    Object.keys(t.nhUnits).forEach(function(u){
+      gNHUnits[u]=(gNHUnits[u]||0)+t.nhUnits[u];
+    });
+    amt+=t.amt;
+  });
+  var keys=Object.keys(gUnits);
+  if(!keys.length&&!amt) return '';
+  var h='<div class="gtot">';
+  h+='<div><div class="gtlbl">Total commande</div><div class="gtval">'+s.clients.length+' client'+(s.clients.length>1?'s':'')+'</div></div>';
+  keys.forEach(function(u){
+    var v=gUnits[u], hv=gHUnits[u]||0, nhv=gNHUnits[u]||0;
+    h+='<div><div class="gtlbl">Total '+unitLabel(u)+'</div><div class="gtval">'+v.toFixed(2)+' '+unitLabel(u)+'</div>'
+      +(hv>0?'<div style="font-size:9px;opacity:.7;">H: '+hv.toFixed(2)+'</div>':'')
+      +(nhv>0?'<div style="font-size:9px;opacity:.7;">NH: '+nhv.toFixed(2)+'</div>':'')
+      +'</div>';
+  });
+  if(amt>0) h+='<div style="margin-left:auto"><div class="gtlbl">Total commande</div><div class="gtval">'+amt.toFixed(2)+' €</div></div>';
+  h+='</div>';
+  return h;
+}
+
+function upd(ci,type,ri,field,val){
+  getSup().clients[ci].products[type][ri][field]=val; save();
+  var r=getSup().clients[ci].products[type][ri];
+  var tot=rowTotal(r);
+  var el=document.getElementById('tot-'+ci+'-'+type+'-'+ri);
+  if(el) el.textContent=tot>0?tot.toFixed(2)+' €':'—';
+}
+function addRow(ci,type){ getSup().clients[ci].products[type].push({name:'',qty:'',unit:'kg',prix:''}); save(); renderOrder(); }
+function delRow(ci,type,ri){ getSup().clients[ci].products[type].splice(ri,1); save(); renderOrder(); }
+function clearOrder(){ if(!confirm('Vider la commande ?')) return; getSup().clients=[]; getSup().notes=''; save(); renderOrder(); renderSidebar(); }
+
+// SUPPLIER
+function openAddSup(){ document.getElementById('ov-sup').classList.add('open'); }
+function addSup(){
+  var name=document.getElementById('ns-name').value.trim(); if(!name) return;
+  var id='sup_'+Date.now();
+  suppliers.push({id:id,name:name,icon:document.getElementById('ns-icon').value||'🏭',
+    email:document.getElementById('ns-email').value.trim(),
+    wa:document.getElementById('ns-wa').value.trim().replace(/\D/g,''),
+    clients:[],notes:'',deliveryDate:''});
+  save(); closeOv('ov-sup'); renderSidebar(); selectSup(id);
+}
+function closeOv(id){ document.getElementById(id).classList.remove('open'); }
+
+// PRINT
+function printOrder(){ document.body.classList.add('po'); window.print(); setTimeout(function(){document.body.classList.remove('po');},500); }
+
+// EMAIL
+function delivStr(){
+  var s=getSup(); if(!s) return '—';
+  var raw=s.deliveryDate;
+  if(!raw){ var el=document.getElementById('ddate'); raw=el?el.value:''; }
+  if(!raw) return '—';
+  return new Date(raw).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function buildEmail(s){
+  var d=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var ds=delivStr();
+  var b='Bonjour,\n\nVeuillez trouver notre bon de commande ci-dessous.\nMerci de nous confirmer la bonne réception par retour de message.\n\n';
+  b+='════════════════════════════════\n';
+  b+='BON DE COMMANDE — GASTRONET / RGFS ApS\n';
+  b+='Fournisseur : '+s.name+'\n';
+  b+='Date commande : '+d+'\n';
+  b+='Date livraison : '+ds+'\n';
+  b+='════════════════════════════════\n\n';
+  s.clients.forEach(function(cl){
+    b+='🍽  '+cl.name.toUpperCase()+'\n'+'─'.repeat(32)+'\n';
+    ['halal','nonHalal'].forEach(function(type){
+      var rows=cl.products[type].filter(function(r){return r.name&&r.qty;});
+      if(!rows.length) return;
+      b+=type==='halal'?'  ✅ HALAL\n':'  🔶 NON HALAL\n';
+      rows.forEach(function(r){
+        var l='  • '+r.name+'   '+r.qty+' '+r.unit;
+        if(r.prix) l+='   @ '+r.prix+' €/'+r.unit;
+        var t=rowTotal(r); if(t>0) l+='   = '+t.toFixed(2)+' €';
+        b+=l+'\n';
+      });
+    });
+    var t=clientTotals(cl);
+    b+='  → ';
+    if(t.kg>0) b+=t.kg.toFixed(2)+' kg  ';
+    if(t.pcs>0) b+=t.pcs+' pcs  ';
+    if(t.amt>0) b+=t.amt.toFixed(2)+' €';
+    b+='\n\n';
+  });
+  b+='════════════════════════════════\n';
+  b+='📦 Livraison : Somavog — avant 5h00\n';
+  b+='📅 Date livraison souhaitée : '+ds+'\n\n';
+  b+='⚠️  En cas de manquant, merci de nous informer immédiatement\n';
+  b+='par email ou au +45 31 25 06 33.\n\n';
+  b+='✅ Merci de confirmer réception de cette commande.\n\n';
+  b+='Cordialement,\nMalik Helal\nDirecteur — Gastronet / RGFS ApS\n';
+  b+='Rådhusstræde 15, 1466 København K\n';
+  b+='kontact@gastronet.dk · +45 31 25 06 33 · gastronet.dk';
+  return b;
+}
+var emailMode = 'mailto';
+function openEmailChoice(){
+  var s=getSup(); if(!s) return;
+  document.getElementById('ov-echoice').classList.add('open');
+}
+function pickEmail(mode){
+  closeOv('ov-echoice');
+  openEmail(mode);
+}
+function openEmail(mode){
+  emailMode = mode || 'mailto';
+  var s=getSup(); if(!s) return;
+  document.getElementById('eto').value=s.email||'';
+  document.getElementById('esubj').value='Bon de commande Gastronet — '+s.name+' — '+today.toLocaleDateString('fr-FR');
+  document.getElementById('ebody').value=buildEmail(s);
+  // Update modal button label
+  var btn = document.getElementById('send-email-btn');
+  var labels = {web:'🌐 Ouvrir Outlook Web', gmail:'📩 Ouvrir Gmail', apple:'🍎 Ouvrir Apple Mail', mailto:'✉️ Ouvrir Outlook App'};
+  if(btn) btn.textContent = labels[mode] || '✉️ Envoyer';
+  document.getElementById('ov-email').classList.add('open');
+}
+function sendEmail(){
+  var to=document.getElementById('eto').value;
+  var sub=encodeURIComponent(document.getElementById('esubj').value);
+  var body=encodeURIComponent(document.getElementById('ebody').value);
+  var toEnc=encodeURIComponent(to);
+  var url='';
+  if(emailMode==='web'){
+    url='https://outlook.office.com/mail/deeplink/compose?to='+toEnc+'&subject='+sub+'&body='+body;
+    window.open(url,'_blank');
+  } else if(emailMode==='gmail'){
+    url='https://mail.google.com/mail/?view=cm&to='+toEnc+'&su='+sub+'&body='+body;
+    window.open(url,'_blank');
+  } else {
+    // mailto: works for Outlook App and Apple Mail
+    window.location.href='mailto:'+to+'?subject='+sub+'&body='+body;
+  }
+  closeOv('ov-email');
+}
+
+// WHATSAPP
+function buildWa(s){
+  var d=today.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  var ds=delivStr();
+  var b='Bonjour,\n\nCommande Gastronet du '+d+' — livraison le '+ds+' avant 5h00 chez Somavog.\n\n';
+  s.clients.forEach(function(cl){
+    b+='🍽 *'+cl.name+'*\n';
+    ['halal','nonHalal'].forEach(function(type){
+      var rows=cl.products[type].filter(function(r){return r.name&&r.qty;});
+      if(!rows.length) return;
+      b+=type==='halal'?'✅ HALAL\n':'🔶 NON HALAL\n';
+      rows.forEach(function(r){ b+='• '+r.name+' — '+r.qty+' '+r.unit+'\n'; });
+    });
+    b+='\n';
+  });
+  b+='⚠️ En cas de manquant, prévenez-nous immédiatement.\n';
+  b+='✅ Merci de confirmer réception.\n\n';
+  b+='Malik Helal — Gastronet · +45 31 25 06 33';
+  return b;
+}
+function openWa(){
+  var s=getSup(); if(!s) return;
+  document.getElementById('wanum').value=s.wa||'';
+  document.getElementById('wabody').value=buildWa(s);
+  document.getElementById('ov-wa').classList.add('open');
+}
+function sendWa(){
+  var num=document.getElementById('wanum').value.trim().replace(/\D/g,'');
+  if(!num){ alert('Numéro manquant.'); return; }
+  var s=getSup(); if(s){ s.wa=num; save(); }
+  var msg=encodeURIComponent(document.getElementById('wabody').value);
+  window.open('https://wa.me/'+num+'?text='+msg,'_blank');
+  closeOv('ov-wa');
+}
+
+// IMPORT
+function handleImport(input){
+  var file=input.files[0]; if(!file) return; input.value='';
+  if(typeof XLSX==='undefined'){ alert('SheetJS pas encore chargé. Réessaie dans 2 secondes.'); return; }
+  var reader=new FileReader();
+  var isCSV=file.name.endsWith('.csv');
+  reader.onload=function(e){
+    try{
+      var wb=isCSV?XLSX.read(e.target.result,{type:'string'}):XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      if(!data||data.length<2){alert('Fichier vide.');return;}
+      iHdrs=data[0].map(function(h){return String(h).trim();});
+      iRows=data.slice(1).filter(function(r){return r.some(function(c){return c!=='';});});
+      showImport();
+    }catch(e){alert('Erreur: '+e.message);}
+  };
+  if(isCSV) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+}
+function showImport(){
+  var patterns={ref:/ref|code|ean|article|réf/i,name:/nom|produit|désignation|libellé|name/i,qty:/kg|qté|qty|quantité|poids|pcs/i,prix:/prix|price|tarif|pu/i,halal:/halal/i};
+  var g={ref:-1,name:-1,qty:-1,prix:-1,halal:-1};
+  iHdrs.forEach(function(h,i){Object.keys(patterns).forEach(function(k){if(g[k]===-1&&patterns[k].test(h))g[k]=i;});});
+  var opts=['— Ignorer —'].concat(iHdrs).map(function(h,i){return '<option value="'+(i-1)+'">'+h+'</option>';}).join('');
+  var fields=[{k:'ref',l:'Référence'},{k:'name',l:'Nom ⭐'},{k:'qty',l:'Quantité'},{k:'prix',l:'Prix/u'},{k:'halal',l:'HALAL'}];
+  document.getElementById('icols').innerHTML=fields.map(function(f){
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'
+      +'<label style="font-size:11px;font-weight:600;width:120px;flex-shrink:0;">'+f.l+'</label>'
+      +'<select id="ic-'+f.k+'" style="flex:1;padding:5px 8px;border:1.5px solid var(--bd);border-radius:7px;font-family:DM Sans,sans-serif;font-size:12px;outline:none;" onchange="updateIPrev()">'+opts+'</select>'
+      +'</div>';
+  }).join('');
+  fields.forEach(function(f){var s=document.getElementById('ic-'+f.k);if(s)s.value=g[f.k];});
+  var s=getSup();
+  document.getElementById('iclient').innerHTML=s.clients.map(function(cl,i){
+    return '<option value="'+i+'">'+cl.name+'</option>';
+  }).join('')||'<option value="-1">Nouveau client</option>';
+  updateIPrev();
+  document.getElementById('ov-import').classList.add('open');
+}
+function gIcol(){return{ref:parseInt(document.getElementById('ic-ref').value),name:parseInt(document.getElementById('ic-name').value),qty:parseInt(document.getElementById('ic-qty').value),prix:parseInt(document.getElementById('ic-prix').value),halal:parseInt(document.getElementById('ic-halal').value)};}
+function updateIPrev(){
+  var c=gIcol();
+  var s=iRows.slice(0,3).map(function(r){return [c.ref>=0?r[c.ref]:'',c.name>=0?r[c.name]:''].filter(Boolean).join(' · ')||'(vide)';});
+  document.getElementById('iprev').textContent=s.join(' | ')+(iRows.length>3?' …+'+( iRows.length-3):'');
+}
+function confirmImport(){
+  var s=getSup(); if(!s) return;
+  var c=gIcol(), tm=document.getElementById('itype').value, ci=parseInt(document.getElementById('iclient').value);
+  var parsed=iRows.map(function(r){
+    var name=c.name>=0?String(r[c.name]||'').trim():''; if(!name) return null;
+    var ref=c.ref>=0?String(r[c.ref]||'').trim():'';
+    var qty=c.qty>=0?String(r[c.qty]||'').trim():'';
+    var prix=c.prix>=0?String(r[c.prix]||'').trim():'';
+    var isH=tm==='halal'?true:tm==='nonHalal'?false:c.halal>=0&&/oui|yes|halal|1|true/i.test(String(r[c.halal]||''));
+    return{name:ref?'['+ref+'] '+name:name,qty:qty,unit:'kg',prix:prix,_h:isH};
+  }).filter(Boolean);
+  if(ci<0||ci>=s.clients.length){
+    var cn=prompt('Nom du nouveau client:'); if(!cn) return;
+    s.clients.push(freshClient(activeId,cn)); ci=s.clients.length-1;
+  }
+  var toH=parsed.filter(function(p){return p._h;}).map(function(p){return{name:p.name,qty:p.qty,unit:p.unit,prix:p.prix};});
+  var toNH=parsed.filter(function(p){return !p._h;}).map(function(p){return{name:p.name,qty:p.qty,unit:p.unit,prix:p.prix};});
+  if(confirm(parsed.length+' produits.\nOK = Remplacer · Annuler = Ajouter')){
+    if(toH.length) s.clients[ci].products.halal=toH;
+    if(toNH.length) s.clients[ci].products.nonHalal=toNH;
+  } else {
+    s.clients[ci].products.halal=s.clients[ci].products.halal.concat(toH);
+    s.clients[ci].products.nonHalal=s.clients[ci].products.nonHalal.concat(toNH);
+  }
+  save(); closeOv('ov-import'); renderOrder(); renderSidebar();
+}
+
+// START
+initSuppliers();
+renderSidebar();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>
